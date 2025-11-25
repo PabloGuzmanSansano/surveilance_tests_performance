@@ -34,3 +34,28 @@ class VariableVideoDataset(Dataset):
 
 
 
+class SingleVideoDataset(Dataset):
+    def __init__(self, DAVIS_root, video_folder ,input_res="480p", output_res=(240,320) ,img_set="train.txt",transform=None):
+        super().__init__()
+        self.root = DAVIS_root
+        self.input_res = input_res
+        self.folder = video_folder
+        self.transforms = transform
+        # load all image files, sorting them to
+        # ensure that they are aligned
+        self.imgs = list(sorted(os.listdir(os.path.join(self.root, "JPEGImages", input_res, video_folder))))
+        self.masks = list(sorted(os.listdir(os.path.join(self.root, "Annotations", input_res, video_folder))))
+        self.transforms = transform or transforms.Resize(output_res, interpolation=transforms.InterpolationMode.NEAREST)
+
+    def __getitem__(self, index):
+        img_path = os.path.join(self.root, "JPEGImages",self.input_res, self.folder ,self.imgs[index])
+        mask_path = os.path.join(self.root, "Annotations",self.input_res, self.folder, self.masks[index])
+        img = decode_image(img_path)
+        mask = decode_image(mask_path)
+        img = self.transforms(img)
+        mask = self.transforms(mask)
+        return img, mask
+
+
+    def __len__(self):
+        return len(self.imgs)
