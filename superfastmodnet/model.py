@@ -37,7 +37,8 @@ class PW_DW_Transposed_Block(nn.Module):
 
         self.pw_t = nn.ConvTranspose2d(
             in_channels, out_channels,
-            kernel_size=1, stride=stride, padding=0, bias=False
+            kernel_size=1, stride=stride, padding=0, bias=False,
+            output_padding=1 if stride == 2 else 0
         )
 
         self.dw_t = nn.ConvTranspose2d(
