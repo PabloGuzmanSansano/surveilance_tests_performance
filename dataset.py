@@ -90,7 +90,7 @@ class KFrameVideoDataset(SingleVideoDataset):
             img = decode_image(img_path)
             img = self.transforms(img)
             frames.append(img)
-        mask_path = os.path.join(self.root, "Annotations",self.input_res, self.folder, self.masks[index])
+        mask_path = os.path.join(self.root, "Annotations",self.input_res, self.folder, self.masks[index + (self.k - 1)])
         mask = decode_image(mask_path)
         
         mask = self.transforms(mask)
