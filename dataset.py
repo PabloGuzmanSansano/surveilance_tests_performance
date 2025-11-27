@@ -84,14 +84,15 @@ class KFrameVideoDataset(SingleVideoDataset):
             return None
 
     def __getitem__(self, index):
-        imgs = []
+        frames = []
         for i in range(index,index+self.k):
-            img_path = os.path.join(self.root, "JPEGImages",self.input_res, self.folder ,self.imgs[index])
+            img_path = os.path.join(self.root, "JPEGImages",self.input_res, self.folder ,self.imgs[i])
             img = decode_image(img_path)
-            imgs.append(img)
+            img = self.transforms(img)
+            frames.append(img)
         mask_path = os.path.join(self.root, "Annotations",self.input_res, self.folder, self.masks[index])
         mask = decode_image(mask_path)
-        img = self.transforms(img)
+        
         mask = self.transforms(mask)
         # Always keep one channel only
         if mask.dim() == 3:
@@ -99,9 +100,12 @@ class KFrameVideoDataset(SingleVideoDataset):
         else:
             mask = mask.unsqueeze(0)
 
-        imgs = torch.cat(imgs, dim=1)
+        frames = torch.stack(frames, dim=0)           # [K,3,H,W]
 
-        return imgs, mask
+        # reorder → [C, T, H, W]
+        frames = frames.permute(1, 0, 2, 3)           # [3,K,H,W]
+
+        return frames, mask
 
     def __len__(self):
         return (super().__len__())-(self.k-1)
