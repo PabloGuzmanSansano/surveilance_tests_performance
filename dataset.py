@@ -1,7 +1,7 @@
 import torch
 import os 
 from torch.utils.data import Dataset
-from torchvision.io import decode_image
+from torchvision.io import read_file, decode_image
 import torchvision.transforms as transforms
 
 
@@ -14,9 +14,10 @@ class VariableVideoDataset(Dataset):
         with open(os.path.join(self.root, "ImageSets", input_res, img_set)) as file:
             self.imgs = []
             self.masks = []
-            for i, m in [line.strip().split(" ") for line in file]:
-                self.imgs.append(self.root + "/"+ i)
-                self.masks.append(self.root + "/" + m)
+            for line in file:
+                i, m = line.strip().split()
+                self.imgs.append(self.root + i)
+                self.masks.append(self.root + m)
         self.transforms = transform or transforms.Resize(output_res, interpolation=transforms.InterpolationMode.NEAREST)
 
     def __getitem__(self, index):
@@ -26,6 +27,14 @@ class VariableVideoDataset(Dataset):
         mask = decode_image(mask_path)
         img = self.transforms(img)
         mask = self.transforms(mask)
+
+        # Always keep one channel only
+        if mask.dim() == 3:
+            mask = mask[:1]      # force [1, H, W]
+        else:
+            mask = mask.unsqueeze(0)
+
+
         return img, mask
 
 
@@ -54,6 +63,12 @@ class SingleVideoDataset(Dataset):
         mask = decode_image(mask_path)
         img = self.transforms(img)
         mask = self.transforms(mask)
+        # Always keep one channel only
+        if mask.dim() == 3:
+            mask = mask[:1]      # force [1, H, W]
+        else:
+            mask = mask.unsqueeze(0)
+
         return img, mask
 
 
